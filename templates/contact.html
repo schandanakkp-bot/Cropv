@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_contact', lang) }} - {{ t('app_name', lang) }}{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold text-success mb-3"><i class="bi bi-headset me-2"></i>{{ t('nav_contact', lang) }}</h2>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="cv-card p-4">
+      <h5 class="fw-bold text-success mb-3">Send Support / Agricultural Expert Request</h5>
+      <form method="POST" action="{{ url_for('main.contact') }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t('full_name', lang) }}</label>
+          <input type="text" name="name" class="form-control" value="{{ user.full_name }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t('email_or_mobile', lang) }}</label>
+          <input type="text" name="contact" class="form-control" value="{{ user.mobile }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Request Category</label>
+          <select name="message_type" class="form-select">
+            <option value="contact">General Platform Feedback / Support</option>
+            <option value="expert_support">Agricultural Expert Support Request</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Subject</label>
+          <input type="text" name="subject" class="form-control" required placeholder="e.g. Question about Ragi sowing / Soil Card values">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Message</label>
+          <textarea name="message" rows="4" class="form-control" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-cv-primary w-100"><i class="bi bi-send me-1"></i>{{ t('submit', lang) }}</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <!-- Direct Clickable Team Contacts -->
+    <div class="cv-card p-4 mb-4">
+      <h5 class="fw-bold text-success mb-3"><i class="bi bi-telephone-forward me-2"></i>Direct Team Contact (2026–27)</h5>
+      <div class="list-group list-group-flush">
+        <a href="tel:+919380112346" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0">
+          <span><i class="bi bi-person-badge text-success me-2"></i><strong>HR Manager</strong></span>
+          <span class="badge bg-success-subtle text-success fs-6"><i class="bi bi-telephone-fill me-1"></i>9380112346</span>
+        </a>
+        <a href="tel:+916364404875" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0">
+          <span><i class="bi bi-award text-success me-2"></i><strong>Chief Head</strong></span>
+          <span class="badge bg-success-subtle text-success fs-6"><i class="bi bi-telephone-fill me-1"></i>6364404875</span>
+        </a>
+        <a href="mailto:schandanakkp@gmail.com" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0">
+          <span><i class="bi bi-envelope-at text-success me-2"></i><strong>Team Email</strong></span>
+          <span class="text-success fw-semibold">schandanakkp@gmail.com</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="cv-card p-4 mb-4">
+      <h5 class="fw-bold text-success mb-3">Frequently Asked Questions</h5>
+      <div class="accordion accordion-flush small" id="faqAcc">
+        <div class="accordion-item">
+          <h2 class="accordion-header"><button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">How do I change the language?</button></h2>
+          <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Log out and select English, ಕನ್ನಡ, or हिन्दी from the language box on the Login page before signing back in.</div></div>
+        </div>
+        <div class="accordion-item">
+          <h2 class="accordion-header"><button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">I am new to farming with land. Where do I start?</button></h2>
+          <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Open the <strong>Beginner Land-to-Profit Guide</strong> from the sidebar for a 6-stage plan covering soil testing, intercropping, budgeting, and peak-price selling.</div></div>
+        </div>
+        <div class="accordion-item">
+          <h2 class="accordion-header"><button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">Are Crop Health results a confirmed diagnosis?</button></h2>
+          <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">No. It is a visual inspection and care-guidance tool. Always verify disease treatment with your local KVK or Agricultural Officer.</div></div>
+        </div>
+      </div>
+    </div>
+
+    {% if my_messages %}
+      <div class="cv-card p-4">
+        <h6 class="fw-bold text-success mb-2">Your Recent Support Requests</h6>
+        {% for m in my_messages %}
+          <div class="border-bottom py-2 small">
+            <div class="d-flex justify-content-between"><strong>{{ m.subject }}</strong><span class="text-muted">{{ m.submitted_at.strftime('%Y-%m-%d') }}</span></div>
+            <div class="text-muted">{{ m.message }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

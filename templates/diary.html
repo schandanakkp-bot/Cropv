@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ t('diary_title', lang) }} - {{ t('app_name', lang) }}{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold text-success mb-2"><i class="bi bi-journal-check me-2"></i>{{ t('diary_title', lang) }}</h2>
+<div class="alert alert-info small mb-4"><i class="bi bi-info-circle me-2"></i>{{ t('reminder_limitation', lang) }}</div>
+
+<div class="row g-4">
+  <!-- Farm Diary Column -->
+  <div class="col-lg-6">
+    <div class="cv-card p-4 mb-4">
+      <h5 class="fw-bold text-success mb-3">{{ t('add_activity', lang) }}</h5>
+      <form method="POST" action="{{ url_for('history.diary') }}">
+        <input type="hidden" name="form_kind" value="activity">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Crop</label>
+            <input list="diaryCrops" name="crop" class="form-control" required placeholder="e.g. Ragi">
+            <datalist id="diaryCrops">{% for c in crops %}<option value="{{ c.name }}">{% endfor %}</datalist>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Activity Type</label>
+            <select name="activity_type" class="form-select">
+              {% for act in ['Land Preparation', 'Sowing', 'Irrigation', 'Fertiliser', 'Pest Observation', 'Harvesting', 'General Note'] %}
+                <option value="{{ act }}">{{ t_opt('activity_types', act, lang) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">{{ t('date', lang) }}</label>
+            <input type="date" name="activity_date" class="form-control" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">{{ t('notes', lang) }}</label>
+            <textarea name="notes" rows="2" class="form-control" placeholder="Details of sowing, irrigation, fertiliser, or crop observations..."></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-cv-primary mt-3"><i class="bi bi-plus-circle me-1"></i>{{ t('save', lang) }}</button>
+      </form>
+    </div>
+
+    <div class="cv-card p-4">
+      <h5 class="fw-bold text-success mb-3">Recorded Farm Diary</h5>
+      {% if activities %}
+        {% for a in activities %}
+          <div class="border-bottom pb-2 mb-2">
+            <div class="d-flex justify-content-between">
+              <strong>{{ a.activity_type }} — {{ a.crop }}</strong>
+              <small class="text-muted">{{ a.activity_date }}</small>
+            </div>
+            {% if a.notes %}<p class="small text-muted mb-0">{{ a.notes }}</p>{% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="small text-muted mb-0">{{ t('no_data_yet', lang) }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Reminders Column -->
+  <div class="col-lg-6">
+    <div class="cv-card p-4 mb-4">
+      <h5 class="fw-bold text-success mb-3">{{ t('add_reminder', lang) }}</h5>
+      <form method="POST" action="{{ url_for('history.diary') }}">
+        <input type="hidden" name="form_kind" value="reminder">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Reminder Title</label>
+          <input type="text" name="title" class="form-control" required placeholder="e.g. Apply top-dress urea / check bunds">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Reminder Date</label>
+          <input type="date" name="reminder_date" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t('notes', lang) }}</label>
+          <textarea name="description" rows="2" class="form-control"></textarea>
+        </div>
+        <button type="submit" class="btn btn-cv-primary"><i class="bi bi-bell-fill me-1"></i>{{ t('add_reminder', lang) }}</button>
+      </form>
+    </div>
+
+    <div class="cv-card p-4">
+      <h5 class="fw-bold text-success mb-3">Your Reminders</h5>
+      {% if reminders %}
+        {% for r in reminders %}
+          <div class="border rounded-3 p-3 mb-2 d-flex justify-content-between align-items-center {% if r.status == 'completed' %}bg-light opacity-75{% endif %}">
+            <div>
+              <div class="fw-semibold {% if r.status == 'completed' %}text-decoration-line-through{% endif %}">{{ r.title }}</div>
+              <div class="small text-muted">{{ r.reminder_date }} {% if r.description %}• {{ r.description }}{% endif %}</div>
+            </div>
+            <div class="d-flex gap-1">
+              <form method="POST" action="{{ url_for('history.toggle_reminder', rem_id=r.id) }}">
+                <button class="btn btn-sm {% if r.status == 'completed' %}btn-success{% else %}btn-outline-success{% endif %}"><i class="bi bi-check2"></i></button>
+              </form>
+              <form method="POST" action="{{ url_for('history.delete_reminder', rem_id=r.id) }}">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="small text-muted mb-0">{{ t('no_data_yet', lang) }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

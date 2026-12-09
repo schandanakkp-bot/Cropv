@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_home', lang) }} - {{ t('app_name', lang) }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section (Does NOT repeat sidebar navigation cards) -->
+<section class="hero-banner p-4 p-md-5 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill">
+        <i class="bi bi-flower1 me-1"></i> {{ t('app_name', lang) }} • 2026–27
+      </span>
+      <h1 class="display-5 fw-bold mb-3">{{ t('hero_heading', lang) }}</h1>
+      <p class="lead opacity-90 mb-4">{{ t('hero_desc', lang) }}</p>
+      <a href="{{ url_for('crop.beginner_guide') }}" class="btn btn-warning btn-lg fw-semibold px-4 text-dark">
+        <i class="bi bi-signpost-split me-1"></i> {{ t('beginner_cta', lang) }}
+      </a>
+    </div>
+    <div class="col-lg-5">
+      <div class="photo-zoom-wrap rounded-4 shadow">
+        <img src="{{ url_for('static', filename='images/hero_farmer.jpg') }}" alt="Indian farmer in green field" class="hero-img">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Automatic Agricultural Photo Slideshow -->
+<section class="mb-4">
+  <div id="homeAgriCarousel" class="carousel slide carousel-fade cv-card overflow-hidden" data-bs-ride="carousel" data-bs-interval="3800">
+    <div class="carousel-indicators">
+      {% for slide in slideshow %}
+        <button type="button" data-bs-target="#homeAgriCarousel" data-bs-slide-to="{{ loop.index0 }}" class="{% if loop.first %}active{% endif %}"></button>
+      {% endfor %}
+    </div>
+    <div class="carousel-inner">
+      {% for slide in slideshow %}
+        <div class="carousel-item {% if loop.first %}active{% endif %}">
+          <img src="{{ url_for('static', filename=slide.file) }}" class="d-block w-100 slideshow-img" alt="{{ slide.title }}">
+          <div class="carousel-caption bg-dark bg-opacity-50 rounded-4 px-4 py-3 backdrop-blur">
+            <h5 class="fw-bold mb-1">{{ slide.title }}</h5>
+            <p class="small mb-0">{{ slide.caption }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#homeAgriCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#homeAgriCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+  </div>
+</section>
+
+<!-- New-to-Farming Land-to-Profit Feature Spotlight -->
+<section class="cv-card p-4 mb-4 border-start border-4 border-success">
+  <div class="row align-items-center g-4">
+    <div class="col-md-8">
+      <span class="badge bg-success-subtle text-success mb-2">New Feature • 2026–27</span>
+      <h3 class="fw-bold text-success mb-2">{{ t('beginner_title', lang) }}</h3>
+      <p class="text-muted small mb-3">{{ t('beginner_subtitle', lang) }}</p>
+      <div class="row g-2 small">
+        <div class="col-sm-4"><div class="p-2 rounded bg-light fw-semibold"><i class="bi bi-1-circle text-success me-1"></i>Soil & Land Check</div></div>
+        <div class="col-sm-4"><div class="p-2 rounded bg-light fw-semibold"><i class="bi bi-2-circle text-success me-1"></i>Crop + Intercrop Plan</div></div>
+        <div class="col-sm-4"><div class="p-2 rounded bg-light fw-semibold"><i class="bi bi-3-circle text-success me-1"></i>Peak-Price Profit Selling</div></div>
+      </div>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <a href="{{ url_for('crop.beginner_guide') }}" class="btn btn-cv-primary btn-lg px-4">
+        {{ t('beginner_cta', lang) }} <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Animated Hover-Zoom Agricultural Gallery -->
+<section class="mb-4">
+  <h3 class="fw-bold text-success mb-3">{{ t('gallery_title', lang) }}</h3>
+  <div class="row g-3">
+    {% for item in gallery %}
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="cv-card cv-card-hover gallery-card h-100">
+          <div class="photo-zoom-wrap">
+            <img src="{{ url_for('static', filename=item.file) }}" alt="{{ item.caption }}" class="gallery-img">
+          </div>
+          <div class="p-3">
+            <p class="small fw-semibold mb-0 text-center">{{ item.caption }}</p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Concise Why Choose CropVision Highlights -->
+<section class="cv-card p-4 bg-white">
+  <h4 class="fw-bold text-success mb-3">{{ t('why_title', lang) }}</h4>
+  <div class="row g-3">
+    {% for i in range(1, 6) %}
+      <div class="col-md-6 col-lg-4">
+        <div class="p-3 rounded-4 border bg-light h-100">
+          <h6 class="fw-bold text-success"><i class="bi bi-check-circle-fill me-2"></i>{{ t('why_' ~ i ~ '_title', lang) }}</h6>
+          <p class="small text-muted mb-0">{{ t('why_' ~ i ~ '_desc', lang) }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

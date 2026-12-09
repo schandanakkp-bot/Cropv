@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ t('market_title', lang) }} - {{ t('app_name', lang) }}{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold text-success mb-2"><i class="bi bi-graph-up-arrow me-2"></i>{{ t('market_title', lang) }}</h2>
+
+<div class="alert alert-warning small mb-4">
+  <i class="bi bi-exclamation-circle-fill me-2"></i>{{ t('market_sample_notice', lang) }}
+  <div class="mt-2 d-flex flex-wrap gap-2">
+    <a href="https://agmarknet.gov.in" target="_blank" rel="noopener" class="btn btn-sm btn-outline-dark">Official AGMARKNET Portal <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+    <a href="https://enam.gov.in" target="_blank" rel="noopener" class="btn btn-sm btn-outline-dark">Official e-NAM Portal <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+  </div>
+</div>
+
+<div class="cv-card p-4 mb-4">
+  <form method="GET" action="{{ url_for('finance.market') }}" class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label fw-semibold">Crop</label>
+      <select name="crop" class="form-select">
+        <option value="">All Crops</option>
+        {% for c in crop_opts %}
+          <option value="{{ c.id }}" {% if selected_crop == c.id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-5">
+      <label class="form-label fw-semibold">{{ t('district', lang) }}</label>
+      <select name="district" class="form-select">
+        <option value="">All Districts</option>
+        {% for d in district_opts %}
+          <option value="{{ d }}" {% if selected_district == d %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-cv-primary w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+    </div>
+  </form>
+</div>
+
+{% if prices %}
+  <div class="cv-card p-4 mb-4">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Crop</th>
+            <th>{{ t('district', lang) }}</th>
+            <th>{{ t('market_name', lang) }}</th>
+            <th>{{ t('min_price', lang) }}</th>
+            <th>{{ t('modal_price', lang) }}</th>
+            <th>{{ t('max_price', lang) }}</th>
+            <th>{{ t('price_date', lang) }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in prices %}
+            <tr>
+              <td class="fw-bold text-success">{{ p.crop_name }}</td>
+              <td>{{ p.district }}</td>
+              <td>{{ p.market }}</td>
+              <td>₹{{ p.min_price }}</td>
+              <td class="fw-bold">₹{{ p.modal_price }}</td>
+              <td>₹{{ p.max_price }}</td>
+              <td class="small text-muted">{{ p.date }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cv-card p-4">
+    <h5 class="fw-bold text-success mb-3">{{ t('price_trend', lang) }} — {{ prices[0].crop_name }} ({{ prices[0].market }})</h5>
+    <canvas id="marketTrendChart" height="100"></canvas>
+  </div>
+{% else %}
+  <div class="alert alert-secondary">No sample market records matched your filter. Try clearing the district or crop filter.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if prices %}
+<script>
+const mctx = document.getElementById("marketTrendChart");
+if (mctx) {
+  new Chart(mctx, {
+    type: "line",
+    data: {
+      labels: {{ prices[0].trend_labels | tojson }},
+      datasets: [{
+        label: "Modal Price (₹/Quintal - Sample)",
+        data: {{ prices[0].trend | tojson }},
+        borderColor: "#236c3b",
+        backgroundColor: "rgba(35, 108, 59, 0.12)",
+        fill: true,
+        tension: 0.3
+      }]
+    }
+  });
+}
+</script>
+{% endif %}
+{% endblock %}

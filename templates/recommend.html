@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}{{ t('rec_page_title', lang) }} - {{ t('app_name', lang) }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold text-success">{{ t('rec_page_title', lang) }}</h2>
+  <p class="text-muted">{{ t('rec_page_subtitle', lang) }}</p>
+</div>
+
+<!-- Mode Tabs -->
+<ul class="nav nav-pills mb-4 gap-2" id="recModeTabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active fw-semibold" id="simple-tab" data-bs-toggle="pill" data-bs-target="#simpleModePane" type="button" role="tab">
+      <i class="bi bi-ui-checks me-1"></i> {{ t('simple_mode', lang) }}
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link fw-semibold" id="advanced-tab" data-bs-toggle="pill" data-bs-target="#advancedModePane" type="button" role="tab">
+      <i class="bi bi-sliders me-1"></i> {{ t('advanced_mode', lang) }}
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content">
+  <!-- SIMPLE MODE WIZARD -->
+  <div class="tab-pane fade show active" id="simpleModePane" role="tabpanel">
+    <div class="cv-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-semibold text-success">{{ t('simple_mode', lang) }}</span>
+        <span class="badge bg-success-subtle text-success" id="wizardStepLabel">1 / 3</span>
+      </div>
+      <div class="progress mb-4" style="height: 8px;">
+        <div class="progress-bar bg-success" id="wizardProgress" style="width: 33%;"></div>
+      </div>
+
+      <form method="POST" action="{{ url_for('crop.recommend') }}">
+        <input type="hidden" name="mode" value="simple">
+
+        <!-- Step 1: Location & Land -->
+        <div class="wizard-step active">
+          <h5 class="fw-bold mb-3">1. {{ t('district', lang) }} & {{ t('land_area', lang) }}</h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ t('district', lang) }}</label>
+              <input type="text" name="district" class="form-control" value="{{ user.district }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ t('village', lang) }}</label>
+              <input type="text" name="village" class="form-control" value="{{ user.village }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">{{ t('land_area', lang) }}</label>
+              <input type="number" step="0.1" min="0.1" name="land_area" class="form-control" value="{{ latest_farm.land_area if latest_farm and latest_farm.land_area else 2.0 }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">{{ t('land_unit', lang) }}</label>
+              <select name="land_unit" class="form-select">
+                <option value="acres">{{ t('acres', lang) }}</option>
+                <option value="hectares">{{ t('hectares', lang) }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">{{ t('season', lang) }}</label>
+              <select name="season" class="form-select">
+                {% for s in ['Kharif', 'Rabi', 'Zaid', 'Annual'] %}
+                  <option value="{{ s }}">{{ t_opt('seasons', s, lang) }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="mt-4 text-end">
+            <button type="button" class="btn btn-cv-primary px-4" data-wizard-next>Next <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </div>
+
+        <!-- Step 2: Soil & Water -->
+        <div class="wizard-step">
+          <h5 class="fw-bold mb-3">2. {{ t('soil_type', lang) }} & {{ t('water_avail', lang) }}</h5>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">{{ t('soil_type', lang) }}</label>
+              <select name="soil_type" class="form-select">
+                {% for st in ['Red Loam', 'Black Cotton', 'Alluvial', 'Clay Loam', 'Sandy Loam', 'Not sure'] %}
+                  <option value="{{ st }}">{{ t_opt('soils', st, lang) }}</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">Red Loam = red porous soil; Black Cotton = sticky dark soil; Alluvial = river silt.</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">{{ t('irrigation_avail', lang) }}</label>
+              <select name="irrigation_type" class="form-select">
+                {% for ir in ['Rain-fed', 'Borewell', 'Canal', 'Well', 'Other', 'Not sure'] %}
+                  <option value="{{ ir }}">{{ t_opt('irrigations', ir, lang) }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">{{ t('water_avail', lang) }}</label>
+              <select name="water_availability" class="form-select">
+                {% for w in ['Low', 'Medium', 'High', 'Not sure'] %}
+                  <option value="{{ w }}">{{ t_opt('water_levels', w, lang) }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="mt-4 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary" data-wizard-prev><i class="bi bi-arrow-left me-1"></i> {{ t('back', lang) }}</button>
+            <button type="button" class="btn btn-cv-primary px-4" data-wizard-next>Next <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </div>
+
+        <!-- Step 3: Budget & Previous Crop -->
+        <div class="wizard-step">
+          <h5 class="fw-bold mb-3">3. {{ t('budget', lang) }} & {{ t('previous_crop', lang) }}</h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ t('budget', lang) }}</label>
+              <input type="number" min="0" step="500" name="budget" class="form-control" placeholder="e.g. 25000 ({{ t('skip_unknown', lang) }})">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ t('previous_crop', lang) }}</label>
+              <input type="text" name="previous_crop" class="form-control" placeholder="e.g. Groundnut, Rice, Maize">
+              <div class="form-text">Helps suggest beneficial crop rotation (e.g. cereals after legumes).</div>
+            </div>
+          </div>
+          <div class="mt-4 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary" data-wizard-prev><i class="bi bi-arrow-left me-1"></i> {{ t('back', lang) }}</button>
+            <button type="submit" class="btn btn-cv-primary btn-lg px-4">
+              <i class="bi bi-stars me-1"></i> {{ t('get_recommendations', lang) }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADVANCED MODE -->
+  <div class="tab-pane fade" id="advancedModePane" role="tabpanel">
+    <div class="cv-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h5 class="fw-bold text-success mb-0">{{ t('advanced_mode', lang) }}</h5>
+        {% if latest_soil and latest_soil.confirmed_values %}
+          <button type="button" class="btn btn-sm btn-outline-success" id="loadSoilBtn">
+            <i class="bi bi-file-earmark-check me-1"></i> {{ t('load_from_soil_report', lang) }}
+          </button>
+        {% else %}
+          <a href="{{ url_for('soil.soil_report') }}" class="btn btn-sm btn-outline-success">
+            <i class="bi bi-upload me-1"></i> {{ t('nav_soil', lang) }}
+          </a>
+        {% endif %}
+      </div>
+
+      <form method="POST" action="{{ url_for('crop.recommend') }}">
+        <input type="hidden" name="mode" value="advanced">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">{{ t('soil_ph', lang) }}</label>
+            <input type="number" step="0.1" min="3.5" max="10" name="soil_ph" id="advPh" class="form-control" placeholder="6.5">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">{{ t('nitrogen', lang) }}</label>
+            <input type="number" step="1" min="0" name="nitrogen" id="advN" class="form-control" placeholder="80">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">{{ t('phosphorus', lang) }}</label>
+            <input type="number" step="1" min="0" name="phosphorus" id="advP" class="form-control" placeholder="45">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">{{ t('potassium', lang) }}</label>
+            <input type="number" step="1" min="0" name="potassium" id="advK" class="form-control" placeholder="45">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">{{ t('temperature', lang) }}</label>
+            <input type="number" step="0.5" name="temperature" class="form-control" placeholder="26">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">{{ t('humidity', lang) }}</label>
+            <input type="number" step="1" min="10" max="100" name="humidity" class="form-control" placeholder="65">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">{{ t('rainfall', lang) }}</label>
+            <input type="number" step="10" min="0" name="rainfall" class="form-control" placeholder="700">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ t('soil_type', lang) }}</label>
+            <select name="soil_type" class="form-select">
+              {% for st in ['Red Loam', 'Black Cotton', 'Alluvial', 'Clay Loam', 'Sandy Loam', 'Not sure'] %}
+                <option value="{{ st }}">{{ t_opt('soils', st, lang) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ t('irrigation_avail', lang) }}</label>
+            <select name="irrigation_type" class="form-select">
+              {% for ir in ['Rain-fed', 'Borewell', 'Canal', 'Well', 'Other', 'Not sure'] %}
+                <option value="{{ ir }}">{{ t_opt('irrigations', ir, lang) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="mt-4">
+          <button type="submit" class="btn btn-cv-primary btn-lg px-4">
+            <i class="bi bi-stars me-1"></i> {{ t('get_recommendations', lang) }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Browse All Crop Guides -->
+<div class="mt-5">
+  <h4 class="fw-bold text-success mb-3">{{ t('crop_details_title', lang) }}</h4>
+  <div class="row g-3">
+    {% for c in all_crops %}
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ url_for('crop.crop_detail', crop_id=c.id) }}" class="text-decoration-none text-dark">
+          <div class="cv-card cv-card-hover p-3 h-100 d-flex align-items-center gap-3">
+            <img src="{{ url_for('static', filename=c.image) }}" alt="{{ c.name }}" class="rounded-3" style="width:54px;height:54px;object-fit:cover;">
+            <div>
+              <div class="fw-bold small">{{ c.name }}</div>
+              <div class="text-muted" style="font-size:0.75rem;">{{ c.duration_days }}</div>
+            </div>
+          </div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if latest_soil and latest_soil.confirmed_values %}
+<script>
+document.getElementById("loadSoilBtn")?.addEventListener("click", () => {
+  const vals = {{ latest_soil.confirmed_values | tojson }};
+  if (vals.soil_ph !== undefined) document.getElementById("advPh").value = vals.soil_ph;
+  if (vals.nitrogen !== undefined) document.getElementById("advN").value = vals.nitrogen;
+  if (vals.phosphorus !== undefined) document.getElementById("advP").value = vals.phosphorus;
+  if (vals.potassium !== undefined) document.getElementById("advK").value = vals.potassium;
+});
+</script>
+{% endif %}
+{% endblock %}

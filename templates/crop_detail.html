@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ crop.name }} - {{ t('app_name', lang) }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <a href="{{ request.referrer or url_for('crop.recommend') }}" class="btn btn-sm btn-outline-secondary mb-2 no-print">
+      <i class="bi bi-arrow-left me-1"></i>{{ t('back', lang) }}
+    </a>
+    <h2 class="fw-bold text-success mb-0">{{ crop.name }} — {{ t('crop_details_title', lang) }}</h2>
+  </div>
+  <div class="d-flex gap-2 no-print">
+    <form method="POST" action="{{ url_for('crop.bookmark_crop', crop_id=crop.id) }}">
+      <button class="btn {% if is_saved %}btn-warning{% else %}btn-outline-warning{% endif %}">
+        <i class="bi bi-bookmark{% if is_saved %}-fill{% endif %} me-1"></i>{{ t('save_crop', lang) }}
+      </button>
+    </form>
+    <button class="btn btn-outline-dark" onclick="window.print()"><i class="bi bi-printer me-1"></i>{{ t('print_summary', lang) }}</button>
+  </div>
+</div>
+
+<!-- 1. Crop Image Gallery -->
+<div class="row g-3 mb-4">
+  {% for img in crop.gallery %}
+    <div class="col-md-4">
+      <img src="{{ url_for('static', filename=img) }}" alt="{{ crop.name }}" class="img-fluid rounded-4 shadow-sm w-100" style="height:210px;object-fit:cover;">
+    </div>
+  {% endfor %}
+</div>
+
+<!-- 17 Agronomy Sections -->
+{% set sections = [
+  ('sec_intro', crop.details.intro, 'bi-info-circle'),
+  ('sec_soil', crop.details.soil, 'bi-layers'),
+  ('sec_climate', crop.details.climate, 'bi-thermometer-sun'),
+  ('sec_season', crop.details.season, 'bi-calendar3'),
+  ('sec_seed', crop.details.seed, 'bi-check2-circle'),
+  ('sec_land', crop.details.land_prep, 'bi-grid'),
+  ('sec_sowing', crop.details.sowing, 'bi-arrow-down-circle'),
+  ('sec_irrigation', crop.details.irrigation, 'bi-droplet'),
+  ('sec_fertiliser', crop.details.fertiliser, 'bi-flask'),
+  ('sec_stages', crop.details.stages, 'bi-bar-chart-steps'),
+  ('sec_pests', crop.details.pests, 'bi-bug'),
+  ('sec_preventive', crop.details.preventive, 'bi-shield-check'),
+  ('sec_harvest', crop.details.harvest, 'bi-scissors'),
+  ('sec_storage', crop.details.storage, 'bi-box-seam'),
+  ('sec_cost', crop.details.cost_info, 'bi-currency-rupee'),
+  ('sec_yield', crop.details.yield_info, 'bi-graph-up'),
+  ('sec_precautions', crop.details.precautions, 'bi-exclamation-triangle'),
+] %}
+
+<div class="row g-3 mb-4">
+  {% for key, body, icon in sections %}
+    <div class="col-md-6">
+      <div class="cv-card p-3 h-100">
+        <h6 class="fw-bold text-success mb-2"><i class="bi {{ icon }} me-2"></i>{{ t(key, lang) }}</h6>
+        <p class="small text-muted mb-0">{{ body }}</p>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="alert alert-warning small">
+  <i class="bi bi-exclamation-circle-fill me-2"></i>{{ t('rec_disclaimer', lang) }}
+</div>
+{% endblock %}

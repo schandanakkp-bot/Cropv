@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ t('suitability_score', lang) }} - {{ t('app_name', lang) }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h2 class="fw-bold text-success mb-1">{{ t('rec_page_title', lang) }}</h2>
+    <p class="small text-muted mb-0">{{ (rec.explanation or {}).get('summary', '') }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 no-print">
+    {% if not rec.is_saved %}
+      <form method="POST" action="{{ url_for('crop.save_recommendation', rec_id=rec.id) }}">
+        <button class="btn btn-cv-primary"><i class="bi bi-bookmark-check me-1"></i>{{ t('save_recommendation', lang) }}</button>
+      </form>
+    {% else %}
+      <span class="btn btn-success disabled"><i class="bi bi-check-circle me-1"></i>Saved</span>
+    {% endif %}
+    <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#compareModal">
+      <i class="bi bi-layout-split me-1"></i>{{ t('compare_selected', lang) }}
+    </button>
+    <button class="btn btn-outline-secondary" onclick="window.print()">
+      <i class="bi bi-printer me-1"></i>{{ t('print_summary', lang) }}
+    </button>
+    <a href="{{ url_for('crop.download_recommendation', rec_id=rec.id) }}" class="btn btn-outline-dark">
+      <i class="bi bi-download me-1"></i>{{ t('download_summary', lang) }}
+    </a>
+  </div>
+</div>
+
+<!-- Crop Cards -->
+<div class="row g-4 mb-4">
+  {% for crop in crops %}
+    <div class="col-md-6 col-xl-4">
+      <div class="cv-card cv-card-hover h-100 d-flex flex-column">
+        <div class="position-relative">
+          <img src="{{ url_for('static', filename=crop.image) }}" alt="{{ crop.name }}" class="crop-card-img">
+          <span class="position-absolute top-0 end-0 m-2 badge score-badge {% if crop.score >= 80 %}bg-success{% elif crop.score >= 62 %}bg-primary{% else %}bg-warning text-dark{% endif %}">
+            {{ crop.score }}% • {{ crop.category }}
+          </span>
+        </div>
+        <div class="p-4 flex-grow-1 d-flex flex-column">
+          <h4 class="fw-bold text-success mb-2">{{ crop.name }}</h4>
+          <p class="small text-muted mb-3">{{ crop.short_desc }}</p>
+
+          {% if crop.match_reasons %}
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              {% for r in crop.match_reasons %}
+                <span class="badge bg-success-subtle text-success">{{ r }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <ul class="list-unstyled small mb-3">
+            <li class="mb-1"><strong>{{ t('season', lang) }}:</strong> {{ crop.season_label }}</li>
+            <li class="mb-1"><strong>{{ t('water_avail', lang) }}:</strong> {{ crop.water_label }}</li>
+            <li class="mb-1"><strong>{{ t('soil_type', lang) }}:</strong> {{ crop.soil_label }}</li>
+            <li class="mb-1"><strong>Duration:</strong> {{ crop.duration_days }}</li>
+            <li class="mb-1"><strong>Climate:</strong> {{ crop.climate_label }}</li>
+            <li class="mb-1 text-success"><strong>Advantages:</strong> {{ crop.advantages }}</li>
+            <li class="mb-1 text-danger"><strong>Limitations:</strong> {{ crop.limitations }}</li>
+            <li class="mb-1"><strong>Cost (Indicative):</strong> {{ crop.cost_note }}</li>
+            <li class="mb-0"><strong>Yield Range:</strong> {{ crop.yield_note }}</li>
+          </ul>
+
+          <div class="mt-auto d-flex gap-2 no-print">
+            <a href="{{ url_for('crop.crop_detail', crop_id=crop.id) }}" class="btn btn-cv-primary flex-grow-1">
+              {{ t('view_full_details', lang) }}
+            </a>
+            <form method="POST" action="{{ url_for('crop.bookmark_crop', crop_id=crop.id) }}">
+              <button class="btn {% if crop.id in saved_ids %}btn-warning{% else %}btn-outline-warning{% endif %}" title="{{ t('save_crop', lang) }}">
+                <i class="bi bi-bookmark{% if crop.id in saved_ids %}-fill{% endif %}"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="alert alert-warning small">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ t('rec_disclaimer', lang) }}
+</div>
+
+<!-- Compare Modal -->
+<div class="modal fade no-print" id="compareModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title fw-bold">{{ t('compare_selected', lang) }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body table-responsive">
+        <table class="table table-bordered align-middle small">
+          <thead class="table-light">
+            <tr>
+              <th>Parameter</th>
+              {% for c in crops[:3] %}<th>{{ c.name }} ({{ c.score }}%)</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>Season</th>{% for c in crops[:3] %}<td>{{ c.season_label }}</td>{% endfor %}</tr>
+            <tr><th>Water Need</th>{% for c in crops[:3] %}<td>{{ c.water_label }}</td>{% endfor %}</tr>
+            <tr><th>Soil</th>{% for c in crops[:3] %}<td>{{ c.soil_label }}</td>{% endfor %}</tr>
+            <tr><th>Duration</th>{% for c in crops[:3] %}<td>{{ c.duration_days }}</td>{% endfor %}</tr>
+            <tr><th>Indicative Cost</th>{% for c in crops[:3] %}<td>{{ c.cost_note }}</td>{% endfor %}</tr>
+            <tr><th>Reference Yield</th>{% for c in crops[:3] %}<td>{{ c.yield_note }}</td>{% endfor %}</tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ t('expense_title', lang) }} - {{ t('app_name', lang) }}{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold text-success mb-3"><i class="bi bi-calculator me-2"></i>{{ t('expense_title', lang) }}</h2>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="cv-card p-4">
+      <form method="POST" action="{{ url_for('finance.expenses') }}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Crop</label>
+            <input list="cropNameList" name="crop" class="form-control" value="{{ calc.crop if calc else '' }}" required placeholder="e.g. Ragi">
+            <datalist id="cropNameList">
+              {% for c in crops %}<option value="{{ c.name }}">{% endfor %}
+            </datalist>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">{{ t('land_area', lang) }}</label>
+            <input type="number" step="0.1" min="0.1" name="land_area" class="form-control" value="{{ calc.land_area if calc else 1.0 }}" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">{{ t('land_unit', lang) }}</label>
+            <select name="land_unit" class="form-select">
+              <option value="acres">{{ t('acres', lang) }}</option>
+              <option value="hectares">{{ t('hectares', lang) }}</option>
+            </select>
+          </div>
+
+          <div class="col-sm-6"><label class="form-label small fw-semibold">{{ t('seed_cost', lang) }}</label><input type="number" min="0" name="seed_cost" class="form-control" value="{{ calc.categories.seed if calc else 1500 }}"></div>
+          <div class="col-sm-6"><label class="form-label small fw-semibold">{{ t('fertiliser_cost', lang) }}</label><input type="number" min="0" name="fertiliser_cost" class="form-control" value="{{ calc.categories.fertiliser if calc else 3500 }}"></div>
+          <div class="col-sm-6"><label class="form-label small fw-semibold">{{ t('labour_cost', lang) }}</label><input type="number" min="0" name="labour_cost" class="form-control" value="{{ calc.categories.labour if calc else 6000 }}"></div>
+          <div class="col-sm-6"><label class="form-label small fw-semibold">{{ t('irrigation_cost', lang) }}</label><input type="number" min="0" name="irrigation_cost" class="form-control" value="{{ calc.categories.irrigation if calc else 1500 }}"></div>
+          <div class="col-sm-6"><label class="form-label small fw-semibold">{{ t('equipment_cost', lang) }}</label><input type="number" min="0" name="equipment_cost" class="form-control" value="{{ calc.categories.equipment if calc else 2500 }}"></div>
+          <div class="col-sm-6"><label class="form-label small fw-semibold">{{ t('transport_cost', lang) }}</label><input type="number" min="0" name="transport_cost" class="form-control" value="{{ calc.categories.transport if calc else 1200 }}"></div>
+          <div class="col-sm-12"><label class="form-label small fw-semibold">{{ t('other_cost', lang) }}</label><input type="number" min="0" name="other_cost" class="form-control" value="{{ calc.categories.other if calc else 800 }}"></div>
+
+          <hr class="my-2">
+          <div class="col-sm-6"><label class="form-label small fw-semibold">{{ t('expected_yield_qtl', lang) }}</label><input type="number" min="0" step="0.5" name="estimated_yield" class="form-control" value="{{ calc.estimated_yield if calc else 12 }}"></div>
+          <div class="col-sm-6"><label class="form-label small fw-semibold">{{ t('expected_price_qtl', lang) }}</label><input type="number" min="0" step="50" name="expected_price" class="form-control" value="{{ calc.expected_price if calc else 3500 }}"></div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <button type="submit" name="action" value="calculate" class="btn btn-outline-success flex-grow-1">{{ t('calculate_btn', lang) }}</button>
+          <button type="submit" name="action" value="save" class="btn btn-cv-primary flex-grow-1"><i class="bi bi-save me-1"></i>{{ t('save_expense_btn', lang) }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    {% if calc %}
+      <div class="cv-card p-4 mb-4">
+        <h5 class="fw-bold text-success mb-3">Calculation Summary — {{ calc.crop }}</h5>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><div class="p-3 rounded bg-light"><div class="small text-muted">{{ t('total_cost', lang) }}</div><div class="fs-5 fw-bold text-dark">₹{{ "{:,.0f}".format(calc.total_cost) }}</div></div></div>
+          <div class="col-6"><div class="p-3 rounded bg-light"><div class="small text-muted">{{ t('cost_per_unit', lang) }}</div><div class="fs-5 fw-bold text-dark">₹{{ "{:,.0f}".format(calc.cost_per_unit) }}</div></div></div>
+          {% if calc.break_even %}
+            <div class="col-4"><div class="p-3 rounded bg-light"><div class="small text-muted">{{ t('break_even_price', lang) }}</div><div class="fw-bold">₹{{ "{:,.0f}".format(calc.break_even) }}</div></div></div>
+          {% endif %}
+          {% if calc.est_revenue is not none %}
+            <div class="col-4"><div class="p-3 rounded bg-light"><div class="small text-muted">{{ t('estimated_revenue', lang) }}</div><div class="fw-bold text-primary">₹{{ "{:,.0f}".format(calc.est_revenue) }}</div></div></div>
+            <div class="col-4"><div class="p-3 rounded bg-light"><div class="small text-muted">{{ t('estimated_profit', lang) }}</div><div class="fw-bold {% if calc.est_profit >= 0 %}text-success{% else %}text-danger{% endif %}">₹{{ "{:,.0f}".format(calc.est_profit) }}</div></div></div>
+          {% endif %}
+        </div>
+
+        {% if calc.scenarios %}
+          <h6 class="fw-bold small text-muted">Price Scenarios (Based on User-Entered Yield & Price)</h6>
+          <table class="table table-sm small mb-3">
+            <thead><tr><th>Scenario</th><th>Price/Qtl</th><th>Revenue</th><th>Profit/Loss</th></tr></thead>
+            <tbody>
+              {% for sc in calc.scenarios %}
+                <tr>
+                  <td>{{ sc.label }}</td>
+                  <td>₹{{ "{:,.0f}".format(sc.price) }}</td>
+                  <td>₹{{ "{:,.0f}".format(sc.revenue) }}</td>
+                  <td class="fw-bold {% if sc.profit >= 0 %}text-success{% else %}text-danger{% endif %}">₹{{ "{:,.0f}".format(sc.profit) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+        <canvas id="expenseChart" height="150"></canvas>
+      </div>
+    {% endif %}
+
+    <!-- Saved Expense Records -->
+    <div class="cv-card p-4">
+      <h5 class="fw-bold text-success mb-3">{{ t('recent_expenses', lang) }}</h5>
+      {% if records %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Crop</th><th>Area</th><th>Total (₹)</th><th>{{ t('date', lang) }}</th><th></th></tr></thead>
+            <tbody>
+              {% for r in records %}
+                <tr>
+                  <td class="fw-semibold">{{ r.crop }}</td>
+                  <td>{{ r.land_area }} {{ r.land_unit }}</td>
+                  <td class="fw-bold text-success">₹{{ "{:,.0f}".format(r.total_cost) }}</td>
+                  <td class="small text-muted">{{ r.created_at.strftime('%Y-%m-%d') }}</td>
+                  <td>
+                    <form method="POST" action="{{ url_for('finance.delete_expense', exp_id=r.id) }}">
+                      <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">{{ t('no_data_yet', lang) }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if calc %}
+<script>
+const ctx = document.getElementById("expenseChart");
+if (ctx) {
+  new Chart(ctx, {
+    type: "doughnut",
+    data: {
+      labels: ["Seed", "Fertiliser", "Labour", "Irrigation", "Equipment", "Transport", "Other"],
+      datasets: [{
+        data: [
+          {{ calc.categories.seed }}, {{ calc.categories.fertiliser }}, {{ calc.categories.labour }},
+          {{ calc.categories.irrigation }}, {{ calc.categories.equipment }}, {{ calc.categories.transport }}, {{ calc.categories.other }}
+        ],
+        backgroundColor: ["#2e7d32", "#66bb6a", "#ffa726", "#29b6f6", "#8d6e63", "#ab47bc", "#78909c"]
+      }]
+    },
+    options: { plugins: { legend: { position: "bottom" } } }
+  });
+}
+</script>
+{% endif %}
+{% endblock %}

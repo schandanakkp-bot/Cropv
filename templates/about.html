@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_about', lang) }} - {{ t('app_name', lang) }}{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold text-success mb-1"><i class="bi bi-info-circle me-2"></i>CropVision – Smart Farming Decision Support System</h2>
+<p class="text-muted mb-4">Societal Technology Project supporting informed crop selection and farm planning.</p>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="cv-card p-4 h-100">
+      <h5 class="fw-bold text-success">Problem Statement</h5>
+      <p class="small text-muted">Farmers often face difficulty accessing personalised agricultural information covering soil suitability, water availability, weather conditions, cultivation costs, and market references. Generic seasonal lists do not fit every farm's unique conditions.</p>
+
+      <h5 class="fw-bold text-success mt-3">Proposed Solution</h5>
+      <p class="small text-muted mb-0">CropVision provides an accessible, multilingual web platform where farmers enter simple farm details (or optional soil lab NPK data) and receive tailored crop suggestions, full agronomic guides, weather advisories, expense calculators, and private digital farm records.</p>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="cv-card p-4 h-100">
+      <h5 class="fw-bold text-success">Project Objectives</h5>
+      <ul class="small text-muted mb-0">
+        <li>Support informed crop selection using soil, water, season, and budget criteria.</li>
+        <li>Make agricultural information accessible in English, Kannada, and Hindi.</li>
+        <li>Help farmers understand local weather and soil health factors.</li>
+        <li>Support cultivation expense and break-even planning.</li>
+        <li>Provide preliminary crop-health guidance and farming knowledge.</li>
+        <li>Maintain private digital farm diaries, reminders, and activity history.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="cv-card p-4">
+      <h5 class="fw-bold text-success mb-3">Implemented Features & Technologies Used</h5>
+      <div class="row g-3 small">
+        <div class="col-md-6">
+          <strong>Implemented Modules:</strong>
+          <ul class="text-muted mt-1 mb-0">
+            <li>Multilingual Auth (English / Kannada / Hindi persisted per farmer account)</li>
+            <li>Personalised Farmer Dashboard & 9-Category Farm History</li>
+            <li>Dual-Mode Smart Crop Recommendation (Simple Wizard + Advanced Soil/ML)</li>
+            <li>New Farmer Land-to-Super-Profit 6-Stage Guided Planner (2026–27)</li>
+            <li>Live Open-Meteo District Weather & Farm Advisories</li>
+            <li>Crop Health Visual Inspection Demo, Soil Report Assistant, Expense & Profit Calculator, Sample Market Reference, Farming Knowledge Centre, and Farm Diary</li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <strong>Technologies Actually Used:</strong>
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            {% for tech in ['HTML5', 'CSS3', 'JavaScript', 'Bootstrap 5', 'Chart.js', 'Python 3.11', 'Flask', 'SQLite', 'SQLAlchemy ORM', 'Pandas', 'Scikit-learn', 'Pillow', 'PyPDF', 'Open-Meteo API'] %}
+              <span class="badge bg-success-subtle text-success px-3 py-2">{{ tech }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="cv-card p-4 h-100">
+      <h5 class="fw-bold text-success">Expected Societal Benefits</h5>
+      <ul class="small text-muted mb-0">
+        <li>Easier access to structured agricultural guidance in regional languages.</li>
+        <li>Reduced risk of mismatching high-water crops on low-water farms.</li>
+        <li>Better pre-season budgeting and break-even awareness.</li>
+        <li>Digital continuity of farm records across seasons.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="cv-card p-4 h-100">
+      <h5 class="fw-bold text-success">Future Enhancements (Planned — Not Yet Implemented)</h5>
+      <ul class="small text-muted mb-0">
+        <li>Native Android/iOS mobile application with SMS/push reminders.</li>
+        <li>IoT soil moisture and pH sensor integration.</li>
+        <li>Validated deep-learning crop disease detection models trained on regional datasets.</li>
+        <li>Additional Indian regional languages and direct institutional AGMARKNET/e-NAM API integration.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="cv-card p-4 bg-light">
+      <h5 class="fw-bold text-success mb-3">CropVision 2026–27 Project Info</h5>
+      <div class="row g-3 small">
+        <div class="col-md-4"><strong>Edition:</strong> 2026–27 Generation</div>
+        <div class="col-md-4"><strong>Academic Year:</strong> 2026–2027</div>
+        <div class="col-md-4"><strong>Support Email:</strong> <a href="mailto:schandanakkp@gmail.com" class="text-success fw-semibold text-decoration-none">schandanakkp@gmail.com</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

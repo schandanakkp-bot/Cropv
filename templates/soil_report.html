@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ t('soil_title', lang) }} - {{ t('app_name', lang) }}{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold text-success mb-1"><i class="bi bi-file-earmark-medical me-2"></i>{{ t('soil_title', lang) }}</h2>
+<p class="text-muted mb-4">{{ t('soil_subtitle', lang) }}</p>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="cv-card p-4 mb-4">
+      <h5 class="fw-bold text-success mb-3">1. Upload Soil Health Card</h5>
+      <form method="POST" action="{{ url_for('soil.soil_report') }}" enctype="multipart/form-data">
+        <input type="hidden" name="action" value="upload">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">{{ t('upload_soil_file', lang) }}</label>
+          <input type="file" name="soil_file" accept=".pdf,.txt,.png,.jpg,.jpeg" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-cv-primary w-100"><i class="bi bi-upload me-1"></i>Upload & Inspect</button>
+      </form>
+      {% if ocr_note %}
+        <div class="alert alert-info small mt-3 mb-0">{{ ocr_note }}</div>
+      {% endif %}
+    </div>
+
+    {% if preview_report and preview_report.file_path %}
+      <div class="cv-card p-3">
+        <h6 class="fw-bold mb-2">Uploaded Report Preview: {{ preview_report.original_filename }}</h6>
+        {% if preview_report.original_filename.lower().endswith(('.png', '.jpg', '.jpeg')) %}
+          <img src="{{ url_for('soil.serve_soil_file', report_id=preview_report.id) }}" class="img-fluid rounded-3" alt="Soil report">
+        {% else %}
+          <a href="{{ url_for('soil.serve_soil_file', report_id=preview_report.id) }}" target="_blank" class="btn btn-sm btn-outline-success">
+            <i class="bi bi-file-earmark-text me-1"></i>Open Uploaded File
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-7">
+    <div class="cv-card p-4 mb-4">
+      <h5 class="fw-bold text-success mb-3">2. Review & Confirm Soil Test Values</h5>
+      {% set ext = preview_report.extracted_values if preview_report else {} %}
+      {% set conf = preview_report.confirmed_values if preview_report else {} %}
+      <form method="POST" action="{{ url_for('soil.soil_report') }}">
+        <input type="hidden" name="action" value="confirm">
+        {% if preview_report %}
+          <input type="hidden" name="report_id" value="{{ preview_report.id }}">
+          <input type="hidden" name="source_type" value="{{ 'extracted' if ext else 'manual' }}">
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">{{ t('soil_ph', lang) }}</label>
+            <input type="number" step="0.1" min="3.5" max="10" name="soil_ph" class="form-control" value="{{ conf.soil_ph if conf.soil_ph is defined else (ext.soil_ph if ext.soil_ph is defined else '') }}">
+            <div class="form-text">{% if ext.soil_ph is defined %}Extracted from report{% else %}Manual entry (optional){% endif %}</div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">{{ t('nitrogen', lang) }}</label>
+            <input type="number" step="1" min="0" name="nitrogen" class="form-control" value="{{ conf.nitrogen if conf.nitrogen is defined else (ext.nitrogen if ext.nitrogen is defined else '') }}">
+            <div class="form-text">{% if ext.nitrogen is defined %}Extracted from report{% else %}Manual entry (optional){% endif %}</div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">{{ t('phosphorus', lang) }}</label>
+            <input type="number" step="1" min="0" name="phosphorus" class="form-control" value="{{ conf.phosphorus if conf.phosphorus is defined else (ext.phosphorus if ext.phosphorus is defined else '') }}">
+            <div class="form-text">{% if ext.phosphorus is defined %}Extracted from report{% else %}Manual entry (optional){% endif %}</div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">{{ t('potassium', lang) }}</label>
+            <input type="number" step="1" min="0" name="potassium" class="form-control" value="{{ conf.potassium if conf.potassium is defined else (ext.potassium if ext.potassium is defined else '') }}">
+            <div class="form-text">{% if ext.potassium is defined %}Extracted from report{% else %}Manual entry (optional){% endif %}</div>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <button type="submit" class="btn btn-cv-primary"><i class="bi bi-check2-circle me-1"></i>{{ t('confirm_soil_btn', lang) }}</button>
+          <a href="{{ url_for('crop.recommend') }}" class="btn btn-outline-success">Use in Advanced Recommendation <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </form>
+    </div>
+
+    <div class="cv-card p-4">
+      <h5 class="fw-bold text-success mb-3">Saved Soil Reports</h5>
+      {% if reports %}
+        <div class="table-responsive">
+          <table class="table table-sm small mb-0">
+            <thead><tr><th>File</th><th>Source</th><th>Confirmed Values</th><th>{{ t('date', lang) }}</th></tr></thead>
+            <tbody>
+              {% for r in reports %}
+                <tr>
+                  <td>{{ r.original_filename }}</td>
+                  <td><span class="badge {% if r.source_type == 'extracted' %}bg-info text-dark{% else %}bg-secondary{% endif %}">{{ r.source_type }}</span></td>
+                  <td>{{ r.confirmed_values or 'Pending' }}</td>
+                  <td>{{ r.uploaded_at.strftime('%Y-%m-%d') }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">{{ t('no_data_yet', lang) }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_dashboard', lang) }} - {{ t('app_name', lang) }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold text-success mb-1">{{ t('welcome_back', lang) }}, {{ user.full_name }}!</h2>
+    <p class="text-muted mb-0"><i class="bi bi-geo-alt-fill text-success me-1"></i>{{ user.village }}, {{ user.district }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('crop.recommend') }}" class="btn btn-cv-primary"><i class="bi bi-stars me-1"></i>{{ t('nav_recommend', lang) }}</a>
+    <a href="{{ url_for('history.diary') }}" class="btn btn-outline-success"><i class="bi bi-journal-plus me-1"></i>{{ t('nav_diary', lang) }}</a>
+  </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="cv-card p-3 h-100 border-start border-4 border-success">
+      <div class="small text-muted">{{ t('total_recs', lang) }}</div>
+      <div class="fs-2 fw-bold text-success">{{ total_recs }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="cv-card p-3 h-100 border-start border-4 border-primary">
+      <div class="small text-muted">{{ t('saved_crops_count', lang) }}</div>
+      <div class="fs-2 fw-bold text-primary">{{ saved_crops_count }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="cv-card p-3 h-100 border-start border-4 border-warning">
+      <div class="small text-muted">{{ t('expense_records_count', lang) }}</div>
+      <div class="fs-2 fw-bold text-warning">{{ total_expenses }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="cv-card p-3 h-100 border-start border-4 border-danger">
+      <div class="small text-muted">{{ t('pending_reminders_count', lang) }}</div>
+      <div class="fs-2 fw-bold text-danger">{{ pending_reminders|length }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column: Profile + Weather + Alerts -->
+  <div class="col-lg-5">
+    <!-- Profile Summary -->
+    <div class="cv-card p-4 mb-4">
+      <h5 class="fw-bold text-success mb-3"><i class="bi bi-person-badge me-2"></i>{{ t('farmer_profile', lang) }}</h5>
+      <ul class="list-unstyled small mb-0">
+        <li class="mb-2"><strong>{{ t('full_name', lang) }}:</strong> {{ user.full_name }}</li>
+        <li class="mb-2"><strong>{{ t('district', lang) }} / {{ t('village', lang) }}:</strong> {{ user.district }}, {{ user.village }}</li>
+        <li class="mb-2"><strong>{{ t('mobile_number', lang) }}:</strong> {{ user.mobile }}</li>
+        {% if farm %}
+          <li class="mb-2"><strong>{{ t('land_area', lang) }}:</strong> {{ farm.land_area or '—' }} {{ farm.land_unit }}</li>
+          <li class="mb-0"><strong>{{ t('soil_type', lang) }} / {{ t('irrigation_avail', lang) }}:</strong> {{ farm.soil_type or '—' }} / {{ farm.irrigation_type or '—' }}</li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <!-- Weather Summary -->
+    <div class="cv-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="fw-bold text-success mb-0"><i class="bi bi-cloud-sun me-2"></i>{{ t('weather_summary', lang) }}</h5>
+        <a href="{{ url_for('weather.weather_page') }}" class="small text-success text-decoration-none">{{ t('view_all', lang) }}</a>
+      </div>
+      {% if weather.status in ('live', 'cached') %}
+        <span class="badge {% if weather.status == 'live' %}bg-success{% else %}bg-warning text-dark{% endif %} mb-2">
+          {{ t('live_weather_badge', lang) if weather.status == 'live' else t('cached_weather_badge', lang) }} ({{ weather.fetched_at }})
+        </span>
+        <p class="small text-muted mb-2">{{ weather.location_label }}</p>
+        <div class="row g-2 text-center">
+          <div class="col-4"><div class="p-2 rounded bg-light"><div class="small text-muted">{{ t('temp_now', lang) }}</div><strong>{{ weather.current.temperature }}°C</strong></div></div>
+          <div class="col-4"><div class="p-2 rounded bg-light"><div class="small text-muted">{{ t('humidity_now', lang) }}</div><strong>{{ weather.current.humidity }}%</strong></div></div>
+          <div class="col-4"><div class="p-2 rounded bg-light"><div class="small text-muted">{{ t('wind_now', lang) }}</div><strong>{{ weather.current.wind_speed }} km/h</strong></div></div>
+        </div>
+        {% if weather.advisories %}
+          <div class="alert alert-{{ weather.advisories[0].level }} small mt-3 mb-0 py-2">{{ weather.advisories[0].text }}</div>
+        {% endif %}
+      {% else %}
+        <div class="alert alert-secondary small mb-0">{{ t('unavailable_weather', lang) }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Farming Alerts & Reminders -->
+    <div class="cv-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-success mb-0"><i class="bi bi-bell me-2"></i>{{ t('farming_alerts', lang) }}</h5>
+        <a href="{{ url_for('history.diary') }}" class="small text-success text-decoration-none">{{ t('view_all', lang) }}</a>
+      </div>
+      {% if pending_reminders %}
+        {% for rem in pending_reminders %}
+          <div class="border rounded-3 p-2 mb-2 bg-light d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold small">{{ rem.title }}</div>
+              <div class="text-muted" style="font-size:0.78rem;"><i class="bi bi-calendar me-1"></i>{{ rem.reminder_date }}</div>
+            </div>
+            <form method="POST" action="{{ url_for('history.toggle_reminder', rem_id=rem.id) }}">
+              <button class="btn btn-sm btn-outline-success"><i class="bi bi-check2"></i></button>
+            </form>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="small text-muted mb-0">{{ t('no_data_yet', lang) }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right Column: Saved Recommendations + Recent Expenses + Recent Activities -->
+  <div class="col-lg-7">
+    <!-- Saved Crops & Recommendations -->
+    <div class="cv-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-success mb-0"><i class="bi bi-bookmark-star me-2"></i>{{ t('saved_recommendations', lang) }}</h5>
+        <a href="{{ url_for('crop.recommend') }}" class="small text-success text-decoration-none">+ {{ t('nav_recommend', lang) }}</a>
+      </div>
+      {% if saved_crop_cards %}
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {% for item in saved_crop_cards %}
+            <a href="{{ url_for('crop.crop_detail', crop_id=item.crop.id) }}" class="badge bg-success-subtle text-success text-decoration-none px-3 py-2">
+              <i class="bi bi-bookmark-fill me-1"></i>{{ item.crop.name }}
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if recent_recs %}
+        <div class="list-group list-group-flush">
+          {% for rec in recent_recs %}
+            <a href="{{ url_for('crop.recommendation_results', rec_id=rec.id) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0">
+              <div>
+                <span class="badge bg-success me-2">{{ rec.mode|upper }}</span>
+                {% if rec.recommended_crops %}
+                  {% set c0 = get_localized_crop(rec.recommended_crops[0].crop_id, lang) %}
+                  <strong>{{ c0.name if c0 else rec.recommended_crops[0].crop_id }}</strong> ({{ rec.recommended_crops[0].score }}%)
+                {% endif %}
+              </div>
+              <small class="text-muted">{{ rec.created_at.strftime('%Y-%m-%d') }}</small>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">{{ t('no_data_yet', lang) }}</p>
+      {% endif %}
+    </div>
+
+    <!-- Recent Expenses -->
+    <div class="cv-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-success mb-0"><i class="bi bi-currency-rupee me-2"></i>{{ t('recent_expenses', lang) }}</h5>
+        <a href="{{ url_for('finance.expenses') }}" class="small text-success text-decoration-none">{{ t('view_all', lang) }}</a>
+      </div>
+      {% if recent_expenses %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Crop</th><th>Area</th><th>Total (₹)</th><th>{{ t('date', lang) }}</th></tr></thead>
+            <tbody>
+              {% for ex in recent_expenses %}
+                <tr>
+                  <td class="fw-semibold">{{ ex.crop }}</td>
+                  <td>{{ ex.land_area }} {{ ex.land_unit }}</td>
+                  <td class="text-success fw-bold">₹{{ "{:,.0f}".format(ex.total_cost) }}</td>
+                  <td class="small text-muted">{{ ex.created_at.strftime('%Y-%m-%d') }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">{{ t('no_data_yet', lang) }}</p>
+      {% endif %}
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="cv-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-success mb-0"><i class="bi bi-clock-history me-2"></i>{{ t('recent_activities', lang) }}</h5>
+        <a href="{{ url_for('history.my_history') }}" class="small text-success text-decoration-none">{{ t('view_all', lang) }}</a>
+      </div>
+      {% if recent_logs %}
+        <ul class="list-group list-group-flush small">
+          {% for lg in recent_logs %}
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span><i class="bi bi-dot text-success fs-5 align-middle"></i>{{ lg.title }}</span>
+              <span class="text-muted">{{ lg.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="small text-muted mb-0">{{ t('no_data_yet', lang) }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
